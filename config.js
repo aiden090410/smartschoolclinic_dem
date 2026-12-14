@@ -3,7 +3,7 @@
  */
 const CONFIG = {
   // Google Apps Script 웹 앱 배포 URL (배포 후 생성된 URL을 입력하세요)
-  GAS_WEB_APP_URL: "https://script.google.com/macros/s/AKfycbwBin5RL71FY0-gYRihJbsucVMJPCASzc6bndCm1PXHGzQaYjC9c_-K6HdiLTWx0TLM-g/exec", 
+  GAS_WEB_APP_URL: "https://script.google.com/macros/s/AKfycbw9VpgaUtwnzUfQZfkh2vd8hcc_QNSy78f4b88-lki3DCahYiQe5_kz3eymh8ddKTKguQ/exec", 
 
   // 타이머 설정 (밀리초 단위)
   TIMERS: {
