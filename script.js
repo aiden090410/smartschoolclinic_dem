@@ -154,6 +154,16 @@ const App = {
       TeacherFlow.handleLogin();
     }
   },
+
+  updateAuthUI() {
+  const txt = document.getElementById("txt-header-auth");
+
+  if (!txt) return;
+
+  txt.textContent = state.isLoggedIn
+    ? "관리자 로그아웃"
+    : "교사 로그인";
+},
   
     showLoading(text = "서버와 데이터를 동기화하는 중입니다...") {
       document.getElementById("loading-text").textContent = text;
