@@ -455,28 +455,40 @@ const TeacherFlow = {
 
   async handleLogin(e) {
     e.preventDefault();
-
+  
     App.showLoading("시연용 관리자 권한을 발급받는 중입니다...");
-
+  
     try {
-      // Code.gs의 demoAdminLogin 호출
       const data = await fetchApi("demoAdminLogin");
-
+  
+      if (!data || !data.token) {
+        throw new Error("서버에서 관리자 인증 토큰을 받지 못했습니다.");
+      }
+  
       state.isLoggedIn = true;
       state.authToken = data.token;
-
+  
       sessionStorage.setItem("health_admin_token", data.token);
-
+  
       App.hideLoading();
-
-      document.getElementById("modal-login").classList.add("hidden");
-      document.getElementById("input-admin-password").value = "";
-
+  
+      // 비밀번호 입력창이 존재할 때만 초기화
+      const passwordInput = document.getElementById("input-admin-password");
+      if (passwordInput) {
+        passwordInput.value = "";
+      }
+  
+      const loginModal = document.getElementById("modal-login");
+      if (loginModal) {
+        loginModal.classList.add("hidden");
+      }
+  
       App.updateAuthUI();
       TeacherFlow.openDashboard();
-
+  
     } catch (err) {
       App.hideLoading();
+      console.error("시연용 관리자 로그인 오류:", err);
       alert(`시연용 로그인 실패: ${err.message}`);
     }
   },
