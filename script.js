@@ -140,45 +140,30 @@ const App = {
     if (state.isLoggedIn) {
       if (confirm("관리자 로그아웃 하시겠습니까?")) {
         TeacherFlow.stopPolling();
-
+  
         state.isLoggedIn = false;
         state.authToken = null;
-
+  
         sessionStorage.removeItem("health_admin_token");
-
+  
         App.updateAuthUI();
         App.goHome();
       }
     } else {
-      document.getElementById("modal-login").classList.remove("hidden");
+      // 로그인 창을 띄우지 않고 바로 시연용 로그인 실행
+      TeacherFlow.handleLogin();
     }
   },
-
-  updateAuthUI() {
-    const txt = document.getElementById("txt-header-auth");
-
-    if (!txt) return;
-
-    if (state.isLoggedIn) {
-      txt.textContent = "관리자 로그아웃";
-
-      if (state.currentView === "teacher") {
-        TeacherFlow.renderDashboard();
-      }
-    } else {
-      txt.textContent = "교사 로그인";
+  
+    showLoading(text = "서버와 데이터를 동기화하는 중입니다...") {
+      document.getElementById("loading-text").textContent = text;
+      document.getElementById("loading-overlay").classList.remove("hidden");
+    },
+  
+    hideLoading() {
+      document.getElementById("loading-overlay").classList.add("hidden");
     }
-  },
-
-  showLoading(text = "서버와 데이터를 동기화하는 중입니다...") {
-    document.getElementById("loading-text").textContent = text;
-    document.getElementById("loading-overlay").classList.remove("hidden");
-  },
-
-  hideLoading() {
-    document.getElementById("loading-overlay").classList.add("hidden");
-  }
-};
+  };
 
 // ==========================================
 // 2. 학생용 접수 파이프라인 (StudentFlow)
@@ -454,44 +439,39 @@ const TeacherFlow = {
   // ----------------------------------------
 
   async handleLogin(e) {
+  if (e && typeof e.preventDefault === "function") {
     e.preventDefault();
-  
-    App.showLoading("시연용 관리자 권한을 발급받는 중입니다...");
-  
-    try {
-      const data = await fetchApi("demoAdminLogin");
-  
-      if (!data || !data.token) {
-        throw new Error("서버에서 관리자 인증 토큰을 받지 못했습니다.");
-      }
-  
-      state.isLoggedIn = true;
-      state.authToken = data.token;
-  
-      sessionStorage.setItem("health_admin_token", data.token);
-  
-      App.hideLoading();
-  
-      // 비밀번호 입력창이 존재할 때만 초기화
-      const passwordInput = document.getElementById("input-admin-password");
-      if (passwordInput) {
-        passwordInput.value = "";
-      }
-  
-      const loginModal = document.getElementById("modal-login");
-      if (loginModal) {
-        loginModal.classList.add("hidden");
-      }
-  
-      App.updateAuthUI();
-      TeacherFlow.openDashboard();
-  
-    } catch (err) {
-      App.hideLoading();
-      console.error("시연용 관리자 로그인 오류:", err);
-      alert(`시연용 로그인 실패: ${err.message}`);
+  }
+
+  App.showLoading("시연용 관리자 권한을 확인하는 중입니다...");
+
+  try {
+    const data = await fetchApi("demoAdminLogin");
+
+    if (!data || !data.token) {
+      throw new Error("관리자 인증 토큰을 받지 못했습니다.");
     }
-  },
+
+    state.isLoggedIn = true;
+    state.authToken = data.token;
+
+    sessionStorage.setItem("health_admin_token", data.token);
+
+    App.hideLoading();
+
+    const modal = document.getElementById("modal-login");
+    if (modal) modal.classList.add("hidden");
+
+    App.updateAuthUI();
+    TeacherFlow.openDashboard();
+
+  } catch (err) {
+    App.hideLoading();
+
+    console.error("관리자 로그인 오류:", err);
+    alert(`로그인 실패: ${err.message}`);
+  }
+},
 
   // ----------------------------------------
   // 대시보드 진입
